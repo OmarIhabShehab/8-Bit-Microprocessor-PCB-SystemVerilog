@@ -32,7 +32,7 @@ module ARM_I_Top (
     logic [3:0] current_opcode;
 
     // Control signals
-    logic cp, mar_sel, we, li, lb, la, su, lo, halt, reset_ring;
+    logic cp, mar_sel, we, li, lb, la, su, lo, halt;
 
     // ================= ADDRESS MUX =================
     logic [7:0] current_addr;
@@ -78,8 +78,7 @@ module ARM_I_Top (
         .LA(la),
         .Su(su),
         .Lo(lo),
-        .HALT(halt),
-        .Reset_ring(reset_ring)
+        .HALT(halt)
     );
 
     // ================= ALU =================
@@ -90,10 +89,23 @@ module ARM_I_Top (
         .ALU_Out(alu_res)
     );
 
+    // ================= RESET RELEASE =================
+    // Hold the ring counter in T0 until the first rising edge after reset.
+    // Without this, releasing reset while clk is high lets T0 pass before
+    // the IR has loaded, and the first instruction is skipped.
+    logic started;
+    always_ff @(posedge clk or posedge reset) begin
+        if (reset)
+            started <= 0;
+        else
+            started <= 1;
+    end
+
     // ================= RING COUNTER =================
     RingCounter rc (
         .clk(clk),
-        .reset(reset || reset_ring),
+        .reset(reset),
+        .hold(halt || !started),
         .T(T)
     );
 
@@ -128,7 +140,7 @@ module ARM_I_Top (
         if (reset)
             reg_a <= 0;
         else if (la) begin
-            if (current_opcode == 4'b0001)  // LDA instruction
+            if (current_opcode == 4'b0000)  // LDA instruction
                 reg_a <= ram_out;
             else                              // ADD or SUB instruction
                 reg_a <= alu_res;

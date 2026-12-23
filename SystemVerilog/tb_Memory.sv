@@ -48,16 +48,16 @@ module tb_Memory();
         check_memory("Instruction 0 (LDA 9)", 8'h09, rd);
        
         addr = 8'h01; @(posedge clk); #2;
-        check_memory("Instruction 1 (ADD A) - Opcode 2", 8'h2A, rd);
+        check_memory("Instruction 1 (ADD A)", 8'h1A, rd);
        
         addr = 8'h02; @(posedge clk); #2;
-        check_memory("Instruction 2 (STA B)", 8'h3B, rd);
+        check_memory("Instruction 2 (STR B)", 8'h5B, rd);
        
         addr = 8'h03; @(posedge clk); #2;
-        check_memory("Instruction 3 (OUT)", 8'h40, rd);
+        check_memory("Instruction 3 (OUT)", 8'hE0, rd);
        
         addr = 8'h04; @(posedge clk); #2;
-        check_memory("Instruction 4 (HALT)", 8'hF0, rd);
+        check_memory("Instruction 4 (HLT)", 8'hF0, rd);
 
         // 2. Data Section Verification
         $display("\n[Data Section Verification]");

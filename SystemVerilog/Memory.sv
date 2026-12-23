@@ -17,7 +17,9 @@ module Memory #(
     logic [DATA_WIDTH-1:0] RAM [0:(2**ADDR_WIDTH)-1];
 
     // Synchronous Write
-    always_ff @(posedge clk) begin
+    // (plain always: RAM is also written by the initial block below, which
+    //  SystemVerilog does not allow for a variable driven by always_ff)
+    always @(posedge clk) begin
         if (WE)
             RAM[addr] <= wd;
     end
@@ -30,17 +32,18 @@ module Memory #(
 
         // Instruction Set:
         // 0X -> LDA (Load AC from Memory)
-        // 2X -> ADD (Add Memory to AC)
-        // 3X -> STA (Store AC to Memory)
-        // 4X -> OUT (Output AC)
-        // FX -> HALT
+        // 1X -> ADD (Add Memory to AC)
+        // 2X -> SUB (Subtract Memory from AC)
+        // 5X -> STR (Store AC to Memory)
+        // EX -> OUT (Output AC)
+        // FX -> HLT
 
         // Program: AC = 5 + 3 = 8
         RAM[0] = 8'h09;  // LDA 9  (Load value from address 9 into AC)
-        RAM[1] = 8'h2A;  // ADD A  (Add value from address 0A to AC) - Opcode 2 = ADD
-        RAM[2] = 8'h3B;  // STA B  (Store AC to address 0B)
-        RAM[3] = 8'h40;  // OUT    (Output AC to display)
-        RAM[4] = 8'hF0;  // HALT   (Stop execution)
+        RAM[1] = 8'h1A;  // ADD A  (Add value from address 0A to AC)
+        RAM[2] = 8'h5B;  // STR B  (Store AC to address 0B)
+        RAM[3] = 8'hE0;  // OUT    (Output AC to display)
+        RAM[4] = 8'hF0;  // HLT    (Stop execution)
 
         // Data Section
         RAM[8'h09] = 8'd5;  // Operand 1 at address 09

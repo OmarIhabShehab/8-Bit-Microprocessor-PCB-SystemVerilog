@@ -4,7 +4,7 @@
 `timescale 1ns/1ps
 
 module tb_RingCounter();
-    logic clk, reset;
+    logic clk, reset, hold;
     logic [5:0] T;
    
     integer pass_count, fail_count;
@@ -31,8 +31,9 @@ module tb_RingCounter();
         // 1. Reset Test
         $display("\n[Reset Test]");
         clk = 0; 
-        reset = 1; 
-        #15;
+        hold = 0;
+        reset = 1;
+        #17;  // release reset just after a rising edge, away from both clock edges
         check_ring("After Reset", 6'b000001, T);
         reset = 0;
 
@@ -57,13 +58,22 @@ module tb_RingCounter();
 
         // 3. Reset During Operation Test
         $display("\n[Reset During Operation Test]");
-        reset = 1; 
-        #15;
+        reset = 1;
+        #10;
         check_ring("Reset during operation", 6'b000001, T);
         reset = 0;
 
         @(posedge clk); #2;
         check_ring("After reset ? T1", 6'b000010, T);
+
+        // 4. Hold Test (used by HLT)
+        $display("\n[Hold Test]");
+        hold = 1;
+        repeat(3) @(posedge clk); #2;
+        check_ring("Hold keeps T1", 6'b000010, T);
+        hold = 0;
+        @(posedge clk); #2;
+        check_ring("Released, continues to T2", 6'b000100, T);
 
         // Test Summary
         $display("\n========================================");

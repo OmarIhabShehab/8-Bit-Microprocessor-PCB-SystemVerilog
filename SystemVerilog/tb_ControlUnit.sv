@@ -6,7 +6,7 @@ module tb_ControlUnit();
     logic [5:0] T;
     logic reset;
 
-    logic Cp, MAR_sel, WE, Li, LB, LA, Su, Lo, HALT, Reset_ring;
+    logic Cp, MAR_sel, WE, Li, LB, LA, Su, Lo, HALT;
 
     integer pass_count, fail_count;
 
@@ -55,22 +55,24 @@ module tb_ControlUnit();
 
         // ================= LDA =================
         $display("\n[LDA]");
+        opcode = 4'b0000;
+
+        T = 6'b000100; #5;
+        check_signal("T2 MAR_sel=1", MAR_sel, 1);
+
+        T = 6'b001000; #5;
+        check_signal("T3 MAR_sel=1", MAR_sel, 1);
+        check_signal("T3 LA=1", LA, 1);
+
+        // ================= ADD =================
+        $display("\n[ADD]");
         opcode = 4'b0001;
 
         T = 6'b000100; #5;
         check_signal("T2 MAR_sel=1", MAR_sel, 1);
 
         T = 6'b001000; #5;
-        check_signal("T3 LA=1", LA, 1);
-
-        // ================= ADD =================
-        $display("\n[ADD]");
-        opcode = 4'b0010;
-
-        T = 6'b000100; #5;
-        check_signal("T2 MAR_sel=1", MAR_sel, 1);
-
-        T = 6'b001000; #5;
+        check_signal("T3 MAR_sel=1", MAR_sel, 1);
         check_signal("T3 LB=1", LB, 1);
 
         T = 6'b010000; #5;
@@ -79,49 +81,44 @@ module tb_ControlUnit();
 
         // ================= SUB =================
         $display("\n[SUB]");
-        opcode = 4'b0011;
+        opcode = 4'b0010;
 
         T = 6'b000100; #5;
         check_signal("T2 MAR_sel=1", MAR_sel, 1);
 
         T = 6'b001000; #5;
+        check_signal("T3 MAR_sel=1", MAR_sel, 1);
         check_signal("T3 LB=1", LB, 1);
 
         T = 6'b010000; #5;
         check_signal("T4 Su=1", Su, 1);
         check_signal("T4 LA=1", LA, 1);
 
-        // ================= STA =================
-        $display("\n[STA]");
-        opcode = 4'b0100;
+        // ================= STR =================
+        $display("\n[STR]");
+        opcode = 4'b0101;
 
         T = 6'b000100; #5;
         check_signal("T2 MAR_sel=1", MAR_sel, 1);
 
         T = 6'b001000; #5;
+        check_signal("T3 MAR_sel=1", MAR_sel, 1);
         check_signal("T3 WE=1", WE, 1);
 
         // ================= OUT =================
         $display("\n[OUT]");
-        opcode = 4'b0101;
+        opcode = 4'b1110;
 
         T = 6'b000100; #5;
         check_signal("T2 Lo=1", Lo, 1);
 
-        // ================= JMP =================
-        $display("\n[JMP]");
-        opcode = 4'b0110;
-
-        T = 6'b000100; #5;
-        check_signal("T2 Cp=1", Cp, 1);
-
-        // ================= HALT =================
-        $display("\n[HALT]");
+        // ================= HLT =================
+        $display("\n[HLT]");
         opcode = 4'b1111;
 
         T = 6'b000100; #5;
         check_signal("T2 HALT=1", HALT, 1);
-        check_signal("T2 Reset_ring=1", Reset_ring, 1);
+        check_signal("T2 Cp=0", Cp, 0);
 
         // ================= SUMMARY =================
         $display("\n====================");
